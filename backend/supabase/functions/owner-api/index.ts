@@ -42,6 +42,40 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return reply({ payments: data });
     }
+    if (req.method === "GET" && path === "overview") {
+      const { data, error } = await db.rpc("owner_platform_overview");
+      if (error) throw error;
+      return reply({ overview: data });
+    }
+    if (req.method === "GET" && path === "health") {
+      const { data, error } = await db.from("platform_health_checks").select("component,status,detail,checked_at").order("checked_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return reply({ checks: data });
+    }
+    if (req.method === "GET" && path === "migration-status") {
+      const { data, error } = await db.from("tenant_migration_runs").select("*").order("started_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return reply({ migrations: data });
+    }
+    if (req.method === "GET" && path === "pricing") {
+      const [{ data: current, error: currentError }, { data: history, error: historyError }] = await Promise.all([
+        db.from("global_pricing").select("currency,monthly_amount,grace_days,updated_by,updated_at").eq("id", true).single(),
+        db.from("platform_price_history").select("currency,monthly_amount,grace_days,changed_by,changed_at").order("changed_at", { ascending: false }).limit(100),
+      ]);
+      if (currentError) throw currentError;
+      if (historyError) throw historyError;
+      return reply({ current, history });
+    }
+    if (req.method === "GET" && path === "notifications") {
+      const { data, error } = await db.from("platform_notifications").select("id,tenant_id,kind,message,read_at,created_at").order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return reply({ notifications: data });
+    }
+    if (req.method === "GET" && path === "support-grants") {
+      const { data, error } = await db.from("support_grants").select("id,tenant_id,owner_id,reason,mode,starts_at,expires_at,revoked_at").order("starts_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return reply({ grants: data });
+    }
     if (req.method === "POST") {
       const input = await req.json();
       if (!input || typeof input !== "object") return reply({ error: "Invalid request" }, 400);
@@ -59,6 +93,26 @@ Deno.serve(async (req) => {
         case "extend":
           rpc = "owner_extend_subscription";
           args = { p_tenant: input.tenantId, p_new_expiry: input.expiresAt, p_reason: input.reason, p_idempotency_key: input.idempotencyKey };
+          break;
+        case "pricing":
+          rpc = "owner_update_pricing";
+          args = { p_currency: input.currency, p_monthly_amount: input.monthlyAmount, p_grace_days: input.graceDays };
+          break;
+        case "payment-review":
+          rpc = "owner_verify_payment";
+          args = { p_payment: input.paymentId, p_approve: input.approve === true, p_reason: input.reason, p_idempotency_key: input.idempotencyKey };
+          break;
+        case "notification-read":
+          rpc = "mark_platform_notification_read";
+          args = { p_notification: input.notificationId };
+          break;
+        case "support-grant":
+          rpc = "owner_create_support_grant";
+          args = { p_tenant: input.tenantId, p_reason: input.reason, p_mode: input.mode, p_minutes: input.minutes };
+          break;
+        case "payment-submit":
+          rpc = "tenant_submit_payment";
+          args = { p_tenant: input.tenantId, p_amount: input.amount, p_currency: input.currency, p_reference: input.reference, p_months: input.months };
           break;
         default:
           return reply({ error: "Unsupported action" }, 400);

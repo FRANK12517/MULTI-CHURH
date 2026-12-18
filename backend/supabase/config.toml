@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.tenant-access]
 verify_jwt = true
+
+[functions.expiry-worker]
+verify_jwt = true
