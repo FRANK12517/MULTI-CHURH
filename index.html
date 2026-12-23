@@ -6895,8 +6895,6 @@ window.FkMountMinisterPaymentExemption=function(container,members,categories){if
       var changed = key !== sig; if (changed) { clear(); sig = key; }
       var birthdayNavAllowed = role() !== 'Minister';
       [].forEach.call(document.querySelectorAll('.side .fks-scroll, .fkn-nav, .fks-flat'), function (n) { if (!birthdayNavAllowed) { [].forEach.call(n.querySelectorAll('.fkbd-nav'), function (old) { old.remove(); }); return; } if (n.querySelector('.fkbd-nav')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'fkbd fkbd-nav'; b.textContent = '🎂 Birthday Reminder'; b.onclick = function () { var current = members(); if (current) open(pick(current.list, new Date())); }; n.appendChild(b); });
-      var main = document.querySelector('main') || (CTX && CTX.root);
-      if (main && !main.querySelector('#fkbd-card')) main.appendChild(el('fkbd-card', 'fkbd card', table(rows)));
       if (!changed) return;
       var today = rows.filter(function (r) { return r.days === 0; });
       var soon = rows.filter(function (r) { return r.soon; }), seen = 'fkbd:' + x.key + ':' + new Date().toDateString() + ':' + today.map(function (r) { return r.m.id; }).join();
