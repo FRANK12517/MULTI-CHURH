@@ -2295,44 +2295,12 @@ body.fkn-open #fktpill,body.fkn-open #fkpill,body.fkn-open #fkgovpill{display:no
 .connexio-legal-modal[hidden]{display:none!important}.connexio-legal-modal{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.55 system-ui,-apple-system,sans-serif;color:#fff}.connexio-legal-backdrop{position:absolute;inset:0;background:rgba(5,15,30,.78)}.connexio-legal-dialog{position:relative;z-index:1;width:min(100%,760px);max-height:min(90vh,820px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #f0b429;border-radius:16px;background:#0b253f;color:#fff;box-shadow:0 24px 80px rgba(0,0,0,.45);overscroll-behavior:contain}.connexio-legal-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.connexio-legal-head h2{margin:0;color:#f0b429}.connexio-legal-close{width:42px;height:42px;flex:none;border:1px solid #f0b429;border-radius:10px;background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}.connexio-legal-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 4px;border-bottom:1px solid rgba(240,180,41,.45)}.connexio-legal-tabs button[aria-current="page"]{color:#fff;text-decoration:none;border-bottom:2px solid #f0b429}.connexio-legal-copy{margin-top:14px;overflow-wrap:anywhere}.connexio-legal-copy h3{margin:20px 0 6px;color:#f0b429;font-size:16px}.connexio-legal-copy h3:first-child{margin-top:0}.connexio-legal-copy p,.connexio-legal-copy ul{margin:7px 0}.connexio-legal-copy ul{padding-left:22px}.connexio-legal-copy a{color:#f0b429}.connexio-legal-draft{padding:10px 12px;border:1px solid rgba(240,180,41,.5);border-radius:10px;background:rgba(240,180,41,.08)}.connexio-about-card{margin-top:14px;padding-top:12px;border-top:1px solid rgba(240,180,41,.45)}.connexio-about-card p{margin:5px 0}.connexio-about-card b{color:#f0b429}body.connexio-legal-open{overflow:hidden}
 @media(max-width:639px){.connexio-legal-modal{padding:8px}.connexio-legal-dialog{max-height:94vh;padding:18px}.connexio-legal-bar{gap:3px 9px;padding:8px}.connexio-legal-notice{text-align:left}}
 .connexio-shell-brand{display:flex;align-items:center;gap:10px;min-width:0}.connexio-shell-icon{width:44px;height:44px;flex:none;object-fit:cover;border-radius:12px}.connexio-shell-identity{min-width:0;display:flex;flex-direction:column;gap:1px}.connexio-shell-name{font-size:13px;line-height:1.2;color:#fff}.connexio-shell-motto{font-size:10px;line-height:1.2;color:#e9eef6}.connexio-shell-role{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.connexio-shell-role h1{margin:0;font-size:16px;line-height:1.2}.connexio-shell-role small{font-size:11px}.connexio-legal-dialog{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0;max-height:min(90dvh,820px)}.connexio-legal-head{flex:none;position:sticky;top:0;z-index:2;padding:14px clamp(16px,4vw,26px);background:#0b253f;border-bottom:1px solid rgba(240,180,41,.45)}.connexio-legal-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 clamp(16px,4vw,26px) 20px}.connexio-legal-scroll:focus-visible{outline:2px solid #f0b429;outline-offset:-2px}@media(max-width:639px){.connexio-shell-brand{gap:7px}.connexio-shell-icon{width:38px;height:38px;border-radius:10px}.connexio-shell-name{font-size:11px}.connexio-shell-motto{font-size:9px}.connexio-shell-role h1{font-size:14px}.connexio-shell-role small{font-size:10px}.connexio-legal-dialog{max-height:94dvh}.connexio-legal-head{padding-top:10px;padding-bottom:10px}}</style>
+  <script src="./finance-preview.js"></script>
 </head>
 <body>
   <div id="root"></div><div id="connexio-legal-modal" class="connexio-legal-modal" hidden aria-hidden="true"><div class="connexio-legal-backdrop" data-connexio-close="1"></div><section class="connexio-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="connexio-legal-title" aria-describedby="connexio-legal-copy" tabindex="-1"><div class="connexio-legal-head"><h2 id="connexio-legal-title">Terms of Use</h2><button type="button" class="connexio-legal-close" data-connexio-close="1" aria-label="Close legal information">×</button></div><div class="connexio-legal-scroll" tabindex="0" role="region" aria-label="Legal document"><div id="connexio-legal-copy" class="connexio-legal-copy"></div><div class="connexio-legal-notes"><p>© 2026 CONNEXIO — Methodist Church Ghana. Developed by FRANKIT CONSULT. All rights reserved.</p><p><b>Local and offline storage:</b> Some records and preferences may be stored in this browser for local or offline use. Protect shared devices and keep authorized backups. Opening this information does not submit data or record legal acceptance.</p><p><b>Steward accountability:</b> Society Stewards should record payments and receipts accurately, reconcile society ledgers, retain supporting evidence, and follow authorized church procedures when correcting records.</p></div></div></section></div>
   
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script id="fk-supabase">
-  (function () {
-    const SUPABASE_URL = "https://jjtkndjjbodyiklvxehh.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_F_6p13y5wtzAXuClGCEX4A__Jc0OCC2";
-
-    if (!window.supabase || typeof window.supabase.createClient !== "function") {
-      console.warn("[fk-supabase] SDK not loaded; staying offline.");
-      return;
-    }
-
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    });
-
-    window.FkSupabase = {
-      client,
-      async getSession() {
-        const { data, error } = await client.auth.getSession();
-        if (error) throw error;
-        return data.session;
-      },
-      async signIn(email, password) {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        return data;
-      },
-      async signOut() {
-        const { error } = await client.auth.signOut();
-        if (error) throw error;
-      },
-    };
-  })();
-  </script>
+    <!-- Supabase client is deliberately not initialized in the isolated Preview Mode. -->
 <script id="fk-tenant-core">
 /* FkTenantCore: tenantId rules shared by every layer (generation, ownership checks, guard log, session reset).
    tenantId = TNT-<SLUG>-<8 chars>; assigned once at registration, immutable, never reused. */
