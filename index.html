@@ -2277,11 +2277,34 @@ body.fkn-open #fktpill,body.fkn-open #fkpill,body.fkn-open #fkgovpill{display:no
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script id="fk-supabase">
   (function () {
-    const SUPABASE_URL = "https://jjtkndjjbodyiklvxehh.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_F_6p13y5wtzAXuClGCEX4A__Jc0OCC2";
+    const config = window.FK_PUBLIC_CONFIG || {};
+    const SUPABASE_URL = typeof config.SUPABASE_URL === 'string' ? config.SUPABASE_URL : '';
+    const SUPABASE_PUBLISHABLE_KEY = typeof config.SUPABASE_PUBLISHABLE_KEY === 'string' ? config.SUPABASE_PUBLISHABLE_KEY : '';
+    function status(text, connected) {
+      window.FK_BACKEND_STATUS = { configured: !!connected, message: text };
+      try {
+        var node = document.getElementById('fk-backend-status');
+        if (!node) {
+          node = document.createElement('div'); node.id = 'fk-backend-status';
+          node.setAttribute('role', 'status');
+          node.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:2147483000;max-width:min(420px,calc(100vw - 24px));padding:10px 14px;border-radius:10px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px #0002';
+          document.body.appendChild(node);
+        }
+        node.textContent = text;
+        node.style.background = connected ? '#ecfdf5' : '#fff7ed';
+        node.style.color = connected ? '#065f46' : '#9a3412';
+        node.style.border = '1px solid ' + (connected ? '#6ee7b7' : '#fdba74');
+      } catch (e) {}
+    }
 
     if (!window.supabase || typeof window.supabase.createClient !== "function") {
-      console.warn("[fk-supabase] SDK not loaded; staying offline.");
+      status('Backend SDK failed to load. Shared records and authentication are unavailable.', false);
+      console.error('[fk-supabase] SDK unavailable; application is not backend-connected.');
+      return;
+    }
+    if (!/^https:\/\/[^/]+\.supabase\.co$/.test(SUPABASE_URL) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(SUPABASE_PUBLISHABLE_KEY)) {
+      status('Backend is not configured. Shared records and authentication are unavailable.', false);
+      console.error('[fk-supabase] Missing or invalid public Supabase configuration.');
       return;
     }
 
@@ -2301,11 +2324,60 @@ body.fkn-open #fktpill,body.fkn-open #fkpill,body.fkn-open #fkgovpill{display:no
         if (error) throw error;
         return data;
       },
+      async signUp(email, password, options) {
+        const { data, error } = await client.auth.signUp({ email, password, options: options || {} });
+        if (error) throw error;
+        return data;
+      },
+      async resetPassword(email, redirectTo) {
+        const { error } = await client.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo: redirectTo } : undefined);
+        if (error) throw error;
+      },
+      async updatePassword(password) {
+        const { data, error } = await client.auth.updateUser({ password: password });
+        if (error) throw error;
+        return data;
+      },
+      async getUser() {
+        const { data, error } = await client.auth.getUser();
+        if (error) throw error;
+        return data.user;
+      },
+      async requireSession() {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (!data.session) throw new Error('Sign in to the church finance backend to continue.');
+        return data.session;
+      },
+      async listMemberships() {
+        const session = await this.requireSession();
+        const { data, error } = await client.from('tenant_memberships')
+          .select('tenant_id,role,enabled,platform_suspended,tenants(id,tenant_code,society_name,diocese,circuit,town,region,activation,access_lock,subscriptions(entitlement,current_period_ends_at,grace_ends_at))')
+          .eq('user_id', session.user.id).eq('enabled', true);
+        if (error) throw error;
+        return data || [];
+      },
+      async checkTenantEntitlement(tenantId) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(tenantId || ''))) {
+          throw new Error('A valid backend tenant ID is required.');
+        }
+        await this.requireSession();
+        const { data, error } = await client.rpc('current_tenant_entitlement', { p_tenant: tenantId });
+        if (error) throw error;
+        return Array.isArray(data) ? data[0] || null : data;
+      },
+      onAuthStateChange(handler) { return client.auth.onAuthStateChange(handler); },
+      rpc(name, args) { return client.rpc(name, args || {}); },
       async signOut() {
         const { error } = await client.auth.signOut();
         if (error) throw error;
       },
     };
+    status('Supabase client configured. Authenticate before using shared records.', true);
+    client.auth.onAuthStateChange(function (event, session) {
+      status(session ? 'Authenticated session active. Data access is still enforced by Supabase RLS.' : 'Supabase configured. Sign in to access shared records.', true);
+      window.dispatchEvent(new CustomEvent('fk-auth-state', { detail: { event: event, authenticated: !!session, userId: session && session.user ? session.user.id : null } }));
+    });
   })();
   </script>
 <script id="fk-tenant-core">
