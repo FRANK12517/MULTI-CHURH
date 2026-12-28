@@ -53,15 +53,36 @@ test('society registration provides all Ghana regions and stores region/state me
   assert.doesNotMatch(form, /Member access PIN \*/i);
 });
 
-test('demo role gate lists scopes and rejects leaders without a linked assigned member PIN', async () => {
+test('Demo gate shows all six roles and enters directly without a PIN or password', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const gate = html.slice(html.indexOf('function demoScopeFields('), html.indexOf("var pill=document.createElement('button')"));
-  assert.match(gate, /Select your Class/);
-  assert.match(gate, /Select your Organization/);
-  assert.match(gate, /FkTenant\.leaders/);
-  assert.match(gate, /not assigned to the selected/);
-  assert.match(gate, /linked to a registered member/);
-  assert.match(gate, /Member Access PIN/);
+  const start = html.indexOf("if(window.FK_DEMO){\n gate.querySelector('.fkr-real').hidden=true;");
+  const end = html.indexOf("var pick='';", start);
+  assert.ok(start >= 0 && end > start);
+  const demoGate = html.slice(start, end);
+  for (const role of ['Rev Minister', 'Steward (Society Steward)', 'Administrator', 'Organizational Head', 'Class Leader', 'Member']) {
+    assert.ok(demoGate.includes(role), `missing Demo role ${role}`);
+  }
+  assert.match(demoGate, /data-q/);
+  assert.match(demoGate, /No password or Access PIN is needed/);
+  assert.doesNotMatch(demoGate, /type=['\"]password|Verify and continue/);
+  const submit = html.slice(html.indexOf('function submitDemoLogin('), html.indexOf('async function submitLogin('));
+  assert.match(submit, /if\(!window\.FK_DEMO\)/);
+  assert.match(submit, /enter\(role\)/);
+  assert.doesNotMatch(submit, /FkTenant\.signIn|checkPin|verify/);
+  assert.match(html, /function enter\(roleOverride\).*?!window\.FK_DEMO&&denyBlockedSession/);
+});
+
+test('Real Society role sign-in still requires Supabase Auth and active tenant entitlement', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('async function submitLogin(');
+  const end = html.indexOf("gate.querySelectorAll('[data-r]')", start);
+  const realGate = html.slice(start, end);
+  assert.match(realGate, /FkSupabase\.signIn/);
+  assert.match(realGate, /resolveMemberships/);
+  assert.match(realGate, /activateMembership/);
+  assert.match(realGate, /realMemberConsole/);
+  assert.match(realGate, /!email\.trim\(\)\|\|!password/);
+  assert.match(html, /function dispatch\(first\).*?!window\.FK_DEMO&&denyBlockedSession/);
 });
 
 test('member PIN generation always includes a letter and retries tenant duplicates', () => {
