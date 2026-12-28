@@ -85,6 +85,24 @@ test('Real Society role sign-in still requires Supabase Auth and active tenant e
   assert.match(html, /function dispatch\(first\).*?!window\.FK_DEMO&&denyBlockedSession/);
 });
 
+test('duplicate legal footer is removed while the sidebar About & Legal modal remains available', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('function ensureUi(){');
+  const end = html.indexOf('window.FkOpenConnexioLegal=open;', start);
+  const ensure = html.slice(start, end);
+  assert.match(ensure, /querySelectorAll\('\.connexio-legal-bar,\.connexio-copyright'\)/);
+  assert.doesNotMatch(ensure, /function legalBar|appendChild\(gb\)|appendChild\(eb\)|#root footer/);
+  assert.match(ensure, /if\(window\.FK_DEMO\)\{if\(notice\)notice\.remove\(\)\}/);
+  assert.match(ensure, /else if\(sign&&!notice\)/);
+  assert.match(ensure, /about\.textContent='i About & Legal'/);
+  assert.match(html, /data-connexio-legal=\"about\"/);
+  assert.match(html, /function open\(kind\)/);
+  assert.match(html, /terms:\{title:'Terms of Use'/);
+  assert.match(html, /privacy:\{title:'Privacy Policy'/);
+  assert.match(html, /copyright:\{title:'Copyright Notice'/);
+  assert.match(html, /closest\('\[data-connexio-legal\]'\)/);
+});
+
 test('member PIN generation always includes a letter and retries tenant duplicates', () => {
   const bytes = Array.from({ length: 16 }, () => new Uint8Array(8).fill(0));
   bytes[8] = new Uint8Array(8).fill(1);
