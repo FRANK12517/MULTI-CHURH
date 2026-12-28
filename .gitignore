@@ -1,3 +1,6 @@
 ~$*.xlsx
 node_modules/
 .env*
+/dist/
+/backend/supabase/.temp/
+/supabase/.temp/

@@ -19,6 +19,10 @@ if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey || "")) {
 }
 
 const source = await readFile(resolve(root, "index.html"), "utf8");
+const repositoryModule = await readFile(resolve(root, "backend-repositories.js"), "utf8");
+const repositoryEntry = await readFile(resolve(root, "backend-repositories-entry.js"), "utf8");
+const accessModule = await readFile(resolve(root, "society-access.js"), "utf8");
+const realMemberConsole = await readFile(resolve(root, "real-member-console.js"), "utf8");
 const anchor = '  <script id="fk-supabase">';
 if (source.split(anchor).length !== 2) {
   throw new Error("Expected one Supabase client configuration anchor in index.html.");
@@ -38,4 +42,8 @@ try {
   if (error?.code !== "ENOENT") throw error;
 }
 await writeFile(outputFile, built, { flag: "wx" });
+await writeFile(resolve(output, "backend-repositories.js"), repositoryModule, { flag: "wx" });
+await writeFile(resolve(output, "backend-repositories-entry.js"), repositoryEntry, { flag: "wx" });
+await writeFile(resolve(output, "society-access.js"), accessModule, { flag: "wx" });
+await writeFile(resolve(output, "real-member-console.js"), realMemberConsole, { flag: "wx" });
 console.log(`Built test-project preview at ${outputFile}`);

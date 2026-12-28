@@ -31,9 +31,22 @@ test("build injects only the dedicated test URL and publishable key", async () =
     const result = runBuild(temp);
     assert.equal(result.status, 0, result.stderr);
     const html = await readFile(join(temp, "index.html"), "utf8");
+    const repositories = await readFile(join(temp, "backend-repositories.js"), "utf8");
+    const repositoryEntry = await readFile(join(temp, "backend-repositories-entry.js"), "utf8");
+    const accessModule = await readFile(join(temp, "society-access.js"), "utf8");
+    const realMemberConsole = await readFile(join(temp, "real-member-console.js"), "utf8");
     assert.match(html, /https:\/\/hysbhtdjasgpcieutyeg\.supabase\.co/);
     assert.match(html, /sb_publishable_test-placeholder/);
     assert.doesNotMatch(html, /SUPABASE_SERVICE_ROLE_KEY|service_role/);
+    assert.match(html, /backend-repositories-entry\.js/);
+    assert.match(repositories, /FinanceRepository/);
+    assert.match(repositoryEntry, /createSupabaseRepositories/);
+    assert.match(repositoryEntry, /society-access\.js/);
+    assert.match(accessModule, /generateMemberAccessPin/);
+    assert.match(repositoryEntry, /createRealMemberConsole/);
+    assert.match(realMemberConsole, /createWithAccessPin/);
+    assert.match(realMemberConsole, /verifyRolePin/);
+    assert.match(realMemberConsole, /No local demo fallback was used/);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
