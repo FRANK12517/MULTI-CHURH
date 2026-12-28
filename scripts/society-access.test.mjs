@@ -103,6 +103,35 @@ test('duplicate legal footer is removed while the sidebar About & Legal modal re
   assert.match(html, /closest\('\[data-connexio-legal\]'\)/);
 });
 
+test('shared Society header has one responsive logo and one location/year line', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const sealStart = html.indexOf('window.fkChurchSeal=function');
+  const linesStart = html.indexOf('window.fkLines=function', sealStart);
+  const documentWrite = html.indexOf("document.write('<style>'+window.fkCSS+'</style>');", linesStart);
+  const logo = html.slice(sealStart, linesStart);
+  const shared = html.slice(linesStart, documentWrite);
+  const previewStart = html.indexOf('function pvHTML(p)');
+  const previewEnd = html.indexOf('function processLogo', previewStart);
+  const preview = html.slice(previewStart, previewEnd);
+  const cssStart = html.indexOf('window.fkCSS=');
+  const cssEnd = html.indexOf("window.FK_CHURCH_SEAL=", cssStart);
+  const headerCss = html.slice(cssStart, cssEnd);
+  assert.doesNotMatch(logo, /Official seal of The Methodist Church Ghana/);
+  assert.match(logo, /alt=\\?"Methodist Church Ghana emblem/);
+  assert.match(logo, /onerror=\\?"this.remove\\?\(\\?\)/);
+  assert.equal((shared.match(/class=\\?"fk-doc-sub/g) || []).length, 1);
+  assert.match(shared, /region_or_state\|\|p\.region/);
+  assert.match(shared, /fkChurchSeal\(p\.logo\)/);
+  assert.match(shared, /fk-official-document-row/);
+  assert.match(preview, /fkLines\(p\)/);
+  assert.doesNotMatch(preview, /church-sub|church-logo-slot/);
+  assert.match(headerCss, /aspect-ratio:1\/1/);
+  assert.match(headerCss, /object-fit:contain/);
+  assert.match(headerCss, /grid-template-areas/);
+  assert.match(headerCss, /church-head \.church-sub\{grid-area:sub/);
+  assert.match(html, /children:\[t\.town,", ",t\.region_or_state\|\|t\.region,"/);
+});
+
 test('member PIN generation always includes a letter and retries tenant duplicates', () => {
   const bytes = Array.from({ length: 16 }, () => new Uint8Array(8).fill(0));
   bytes[8] = new Uint8Array(8).fill(1);
