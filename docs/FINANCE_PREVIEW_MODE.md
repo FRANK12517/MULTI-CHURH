@@ -2,9 +2,7 @@
 
 ## User-facing behavior
 
-The page shows this persistent banner:
-
-> PREVIEW MODE — Financial changes are not saved to the live database.
+The Finance Preview workspace opens from its launcher without a page-top warning banner. Synthetic demo records and simulation-only actions are identified inside the workspace.
 
 The Finance Preview workspace opens with synthetic demonstration data. Rows and role selectors are explicitly labelled as demo values; they do not represent church members, actual transactions, authentication, or real authorization.
 
@@ -14,15 +12,13 @@ Currency reports partition totals by recorded ISO code. The preview performs no 
 
 ## Persistence boundary
 
-`finance-preview.js` does not read or write financial data through `localStorage` or IndexedDB. It creates a fresh in-memory demonstration repository on page load and sets `window.FK_FINANCE_PREVIEW_MODE` before application startup. Preview Mode blocks browser storage writes, deletions, and clears for all keys and IndexedDB stores, so legacy UI code cannot silently save Preview actions there. Reads are not globally blocked; pre-existing browser data may still be visible in legacy screens and is not verified as current or authoritative.
+`finance-preview.js` creates a fresh in-memory `FinancePreviewRepository` for the overlay. It does not read or write financial data through `localStorage` or IndexedDB, and it does not replace the application `FinanceRepository`, wrap `FkDB`, or block browser storage. The overlay's simulated actions remain isolated from the authenticated tenant repositories and the application's Demo storage.
 
-The Preview guard blocks the legacy app's generic database mutations and all browser-storage writes. Existing legacy screens remain outside the new repository interface and may still read pre-existing browser data; they must not be treated as authoritative. The preview workspace is the supported finance review surface for this phase. Any operation outside that surface that is blocked by the guard must be treated as unavailable, not as a failed live transaction.
-
-No Supabase SDK is initialized by the page in this phase. No generated Supabase configuration asset is referenced. Reconnection must be implemented as a separate adapter for `window.FinanceRepository` after backend contract and security verification.
+Reloading discards overlay changes. Other application screens retain their own storage and authentication behavior; records in the overlay remain synthetic and are not authoritative.
 
 ## Known limits
 
 - Demo role selection is visual only and does not authenticate or grant permissions.
 - The in-memory workflows validate currency, allocation, obligation, and idempotency behavior for review, but do not prove database atomicity, RLS, membership, entitlement, or cross-session persistence.
-- The legacy application still contains non-preview data and UI code. Preview Mode blocks supported legacy finance mutations, but no backend operation is enabled here.
+- The overlay remains a visual demonstration workspace and does not authorize or execute business operations on behalf of the signed-in application user.
 - Reloading the page discards every simulated change by design.

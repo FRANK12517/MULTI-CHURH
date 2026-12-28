@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const Preview = require('./finance-preview.js');
+const source = require('node:fs').readFileSync(require('node:path').join(__dirname, 'finance-preview.js'), 'utf8');
+const Preview = new Function('module', 'exports', source + '\nreturn module.exports;')({ exports: {} }, {});
 
 test('supports the configured currency set, symbols, and exponent rules', () => {
   assert.deepEqual(Object.keys(Preview.currencies), ['GHS', 'USD', 'GBP', 'EUR', 'NGN', 'ZAR', 'CAD', 'AUD', 'XOF', 'XAF', 'KES', 'JPY']);
@@ -174,8 +175,12 @@ test('Preview UI keeps its role and notice outside replaced navigation content',
   assert.match(source, /var role = 'Member'/);
   assert.match(source, /roleField\.input\.value = role/);
   assert.match(source, /selectField\.input\.value = settings\.currencyCode/);
-  assert.match(source, /dialog\.appendChild\(banner\)/);
-  assert.match(source, /doc\.body\.insertBefore\(banner, launcher\)/);
+  assert.doesNotMatch(source, /finance-preview-banner|PREVIEW MODE ? Financial changes/);
+  assert.match(source, /inset:12px 3vw 3vh/);
+  assert.match(source, /root\.FinancePreviewRepository = assertRepositoryContract/);
+  assert.match(source, /var repository = root\.FinancePreviewRepository/);
+  assert.doesNotMatch(source, /root\.FK_FINANCE_PREVIEW_MODE = true/);
+  assert.doesNotMatch(source, /^\s*installStorageGuards\(root\)|^\s*watchGlobal\(root/m);
   assert.match(source, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(source, /max-height:28vh;overflow-y:auto/);
   assert.match(source, /function closeDialog\(\)/);

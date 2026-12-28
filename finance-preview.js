@@ -22,7 +22,6 @@
   });
 
   var DEMO_TENANT = 'DEMO-TENANT';
-  var PREVIEW_NOTICE = 'PREVIEW MODE — Financial changes are not saved to the live database.';
   var MUTATION_METHODS = /^(add|allocate|approve|assign|create|delete|edit|insert|mark|record|reconcile|remove|reject|replace|review|revoke|save|set|submit|sync|update|write|clear|restore|snapshot|retry)/i;
   var FINANCIAL_COLLECTION = /(?:finance|payment|receipt|ledger|levy|allocation|obligation|settlement|revenue|currency|reconcil|funeral)/i;
   var wrappedObjects = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -456,13 +455,7 @@
   function install(root, doc) {
     if (!root || !doc || root.__financePreviewInstalled) return root && root.FinancePreview;
     root.__financePreviewInstalled = true;
-    root.FK_FINANCE_PREVIEW_MODE = true;
-    root.FK_FINANCE_REPOSITORY_MODE = 'preview';
-    installStorageGuards(root);
-    ['FkDB', 'FkGov', 'FkReceipts', 'RevDB', 'McPaymentConfigRepository', 'McPaymentSetup', 'McPaymentExemptionStore'].forEach(function (name) {
-      watchGlobal(root, name);
-    });
-    root.FinanceRepository = assertRepositoryContract(createPreviewRepository());
+    root.FinancePreviewRepository = assertRepositoryContract(createPreviewRepository());
     root.FinancePreview = apiReference;
 
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { mount(root, doc); }, { once: true });
@@ -498,8 +491,8 @@
   }
 
   function mount(root, doc) {
-    if (!doc.body || doc.getElementById('finance-preview-banner')) return;
-    var repository = root.FinanceRepository;
+    if (!doc.body || doc.getElementById('finance-preview-dialog')) return;
+    var repository = root.FinancePreviewRepository;
     var role = 'Member';
     var section = 'overview';
     var message = '';
@@ -507,11 +500,8 @@
 
     var style = node(doc, 'style');
     style.textContent = [
-      '#finance-preview-banner{position:fixed;z-index:2147483647;top:0;left:0;right:0;box-sizing:border-box;background:#7c2d12;color:#fff;padding:9px 14px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px #0003}',
-      '#finance-preview-banner small{display:block;font-weight:500;margin-top:2px}',
-      '#finance-preview-dialog #finance-preview-banner{position:relative;z-index:auto;top:auto;left:auto;right:auto;flex:none;box-shadow:none}',
       '#finance-preview-launch{position:fixed;z-index:2147483647;right:16px;bottom:16px;border:0;border-radius:999px;background:#0f766e;color:white;padding:13px 18px;font:700 14px system-ui;box-shadow:0 4px 14px #0004;cursor:pointer}',
-      '#finance-preview-dialog{position:fixed;z-index:2147483002;inset:52px 3vw 3vh;border:0;border-radius:18px;padding:0;max-width:none;max-height:none;width:auto;height:auto;background:#f4f7fb;color:#132238;box-shadow:0 22px 80px #0008;font:15px/1.45 system-ui,sans-serif}',
+      '#finance-preview-dialog{position:fixed;z-index:2147483002;inset:12px 3vw 3vh;border:0;border-radius:18px;padding:0;max-width:none;max-height:none;width:auto;height:auto;background:#f4f7fb;color:#132238;box-shadow:0 22px 80px #0008;font:15px/1.45 system-ui,sans-serif}',
       '#finance-preview-dialog[open]{display:flex;flex-direction:column}',
       '.fp-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:#0b2542;color:white;border-radius:18px 18px 0 0}',
       '.fp-title{margin:0;font-size:22px}.fp-demo{display:inline-block;margin-left:10px;border-radius:20px;background:#facc15;color:#422006;padding:4px 9px;font-size:11px;font-weight:800;vertical-align:middle}',
@@ -525,16 +515,11 @@
       '.fp-button{border:0;border-radius:7px;background:#0f766e;color:white;padding:8px 12px;font-weight:700;cursor:pointer}.fp-button.secondary{background:#e5edf4;color:#18314c}.fp-button:disabled{opacity:.55;cursor:not-allowed}',
       '.fp-notice{margin:8px 0 14px;padding:11px 13px;border-left:4px solid #d97706;border-radius:5px;background:#fff7ed;color:#7c2d12;font-weight:650}.fp-table-wrap{overflow:auto} .fp-table{border-collapse:collapse;width:100%;background:white}.fp-table th,.fp-table td{padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}.fp-table th{background:#eef3f8;color:#344b63}',
       '#finance-preview-toast{position:fixed;z-index:2147483003;bottom:75px;left:50%;transform:translateX(-50%);background:#7c2d12;color:white;padding:11px 16px;border-radius:8px;font:700 13px system-ui;box-shadow:0 4px 20px #0005}',
-      '@media(max-width:700px){#finance-preview-dialog{inset:48px 6px 6px;border-radius:12px}.fp-head{padding:13px 15px;align-items:flex-start}.fp-toolbar{padding:10px 14px}.fp-content{min-height:0;padding:14px}.fp-title{font-size:18px}}',
+      '@media(max-width:700px){#finance-preview-dialog{inset:6px 6px 6px;border-radius:12px}.fp-head{padding:13px 15px;align-items:flex-start}.fp-toolbar{padding:10px 14px}.fp-content{min-height:0;padding:14px}.fp-title{font-size:18px}}',
       '@media(max-width:480px){.fp-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;max-height:28vh;overflow-y:auto;overscroll-behavior:contain}.fp-tab{box-sizing:border-box;min-width:0;min-height:42px;padding:8px 6px;white-space:normal;overflow-wrap:anywhere;font-size:12px}}'
     ].join('\n');
     doc.head.appendChild(style);
 
-    var banner = node(doc, 'div', null);
-    banner.id = 'finance-preview-banner';
-    banner.setAttribute('role', 'status');
-    banner.appendChild(node(doc, 'span', PREVIEW_NOTICE));
-    banner.appendChild(node(doc, 'small', 'DEMONSTRATION DATA — sample values only; not real church records. Simulated actions are temporary and are not approvals or receipts.'));
     var launcher = button(doc, 'Open Finance Preview', 'open', '');
     launcher.id = 'finance-preview-launch';
     doc.body.appendChild(launcher);
@@ -552,7 +537,6 @@
     var close = button(doc, 'Close preview', 'close', 'fp-close');
     head.append(titleWrap, close);
     dialog.appendChild(head);
-    dialog.appendChild(banner);
 
     var toolbar = node(doc, 'div', null, 'fp-toolbar');
     var roleField = field(doc, 'Demo role (visual preview only)', 'select', role, 'role');
@@ -759,14 +743,12 @@
     }
     function openDialog() {
       restoreFocus = doc.activeElement;
-      if (banner.parentNode !== dialog) dialog.insertBefore(banner, toolbar);
       if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
       else dialog.setAttribute('open', '');
       close.focus();
     }
     function closeDialog() {
       if (dialog.open && typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
-      if (banner.parentNode !== doc.body) doc.body.insertBefore(banner, launcher);
       if (restoreFocus && typeof restoreFocus.focus === 'function') restoreFocus.focus();
       launcher.focus();
     }
@@ -825,7 +807,6 @@
 
   var apiReference = Object.freeze({
     currencies: currencies,
-    notice: PREVIEW_NOTICE,
     contractMethods: contractMethods,
     amountToMinorUnits: amountToMinorUnits,
     minorUnitsToAmount: minorUnitsToAmount,
