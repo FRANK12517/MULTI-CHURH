@@ -128,7 +128,10 @@ test('shared Society header has one responsive logo and one location/year line',
   assert.match(headerCss, /aspect-ratio:1\/1/);
   assert.match(headerCss, /object-fit:contain/);
   assert.match(headerCss, /grid-template-areas/);
-  assert.match(headerCss, /church-head \.church-sub\{grid-area:sub/);
+  assert.match(headerCss, /church-head \.church-sub,\.church-head \.church-sub span\{grid-area:sub/);
+  assert.match(headerCss, /color:#FACC15!important/);
+  assert.match(headerCss, /\.fk-doc-sub\{[^}]*color:#FACC15!important/);
+  assert.match(headerCss, /\.fk-doc-sub b\{font-weight:800;color:#FACC15!important/);
   assert.match(html, /children:\[t\.town,", ",t\.region_or_state\|\|t\.region,"/);
 });
 
