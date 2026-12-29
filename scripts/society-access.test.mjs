@@ -31,11 +31,15 @@ test('the six society role labels map to supported tenant membership roles', () 
 });
 
 test('society picker exposes the six requested role choices without a direct-open action', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = (await readFile(new URL('../index.html', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
   const picker = html.slice(html.indexOf('function renderPick('), html.indexOf('function renderReg()'));
   for (const label of societyRoleOptions) assert.match(picker, new RegExp(label.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')));
   assert.match(picker, /id="fkt-role"/);
-  assert.match(picker, /Continue/);
+  assert.doesNotMatch(picker, /id="fkt-so"|>Continue</);
+  assert.match(picker, /placeholder="Enter your registered society code"/);
+  assert.doesNotMatch(picker, /id="fkt-oc"[^>]*value="1111"/);
+  assert.match(picker, /id="fkt-oc-go" type="button">Open society/);
+  assert.match(picker, /\$\('#fkt-oc', box\)\.onkeydown.*ev\.key === 'Enter'/);
   assert.doesNotMatch(picker, /Open Selected Society/);
 });
 
@@ -54,7 +58,7 @@ test('society registration provides all Ghana regions and stores region/state me
 });
 
 test('Demo gate shows all six roles and enters directly without a PIN or password', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = (await readFile(new URL('../index.html', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
   const start = html.indexOf("if(window.FK_DEMO){\n gate.querySelector('.fkr-real').hidden=true;");
   const end = html.indexOf("var pick='';", start);
   assert.ok(start >= 0 && end > start);
