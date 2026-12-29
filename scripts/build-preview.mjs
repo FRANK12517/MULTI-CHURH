@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,4 +46,9 @@ await writeFile(resolve(output, "backend-repositories.js"), repositoryModule, { 
 await writeFile(resolve(output, "backend-repositories-entry.js"), repositoryEntry, { flag: "wx" });
 await writeFile(resolve(output, "society-access.js"), accessModule, { flag: "wx" });
 await writeFile(resolve(output, "real-member-console.js"), realMemberConsole, { flag: "wx" });
+await cp(resolve(root, "assets"), resolve(output, "assets"), {
+  recursive: true,
+  force: false,
+  errorOnExist: true,
+});
 console.log(`Built test-project preview at ${outputFile}`);
